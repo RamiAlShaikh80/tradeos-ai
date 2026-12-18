@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '3-58/5 * * * *'
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: tradeos-paper-monitor
   cancel-in-progress: false
@@ -15,15 +15,17 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          persist-credentials: false
+          persist-credentials: true
       - name: Check paper signals
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python3 - <<'PY'
-          import os,json,urllib.request,urllib.error,datetime
+          import os,json,urllib.request,urllib.error,datetime,hashlib,subprocess,pathlib
           from market.biquote import evaluate, SYMBOLS
+          ledger=pathlib.Path('market/sent-signals.json')
+          sent=json.loads(ledger.read_text()) if ledger.exists() else {}
           stage='market endpoint'
           try:
               with urllib.request.urlopen('https://tradeos-ai-three.vercel.app/api/market',timeout=30) as r:
@@ -45,11 +47,22 @@ jobs:
                   if expiry<=now: continue
                   # Only accept signals during the first two minutes of their five-minute validity.
                   if (expiry-now).total_seconds()<180: continue
+                  key=hashlib.sha256((p['pair']+'|'+p['decision']+'|'+expiry.isoformat()).encode()).hexdigest()
+                  if key in sent: continue
                   msg='TradeOS AI | محاكاة فقط\n'+p['pair']+' '+p['decision']+'\n'+ '\n'.join(k+': '+format(float(p[k]),'.2f') for k in ('entry','sl','tp1','tp2','tp3'))+ '\n'+p['source']+' — ليست أسعار HEDG\nExpiry: '+p['expiresAt']
                   stage='Telegram delivery'
                   req=urllib.request.Request('https://api.telegram.org/bot'+os.environ['TELEGRAM_BOT_TOKEN']+'/sendMessage',data=json.dumps({'chat_id':os.environ['TELEGRAM_CHAT_ID'],'text':msg}).encode(),headers={'Content-Type':'application/json'})
                   with urllib.request.urlopen(req,timeout=15) as r:
                       if not json.load(r).get('ok'): raise ValueError()
+                  stage='Persist delivery receipt'
+                  sent[key]=expiry.isoformat()
+                  sent={k:v for k,v in sent.items() if datetime.datetime.fromisoformat(v)>now-datetime.timedelta(days=2)}
+                  ledger.write_text(json.dumps(sent,sort_keys=True)+'\n')
+                  subprocess.run(['git','config','user.name','tradeos-monitor'],check=True)
+                  subprocess.run(['git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com'],check=True)
+                  subprocess.run(['git','add',str(ledger)],check=True)
+                  subprocess.run(['git','commit','-m','Record paper alert receipt'],check=True)
+                  subprocess.run(['git','push','origin','HEAD:main'],check=True)
               print('Paper market check completed')
           except urllib.error.HTTPError as e:
               raise SystemExit(f'{stage}: HTTP {e.code}') from None
