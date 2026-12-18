@@ -11,8 +11,11 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 4
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Check paper signals
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -20,6 +23,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os,json,urllib.request,urllib.error,datetime
+          from market.biquote import evaluate, SYMBOLS
           stage='market endpoint'
           try:
               with urllib.request.urlopen('https://tradeos-ai-three.vercel.app/api/market',timeout=30) as r:
@@ -28,13 +32,20 @@ jobs:
                   raise ValueError('Unexpected market response schema')
               stage='signal processing'
               now=datetime.datetime.now(datetime.timezone.utc)
-              for p in data['results']:
+              results = list(data['results'])
+              for p in results: p['source']='Kraken spot'
+              for symbol in SYMBOLS:
+                  result=evaluate(symbol,datetime.datetime.now(datetime.timezone.utc))
+                  results.append(result)
+              for p in results:
+                  print(p['pair'],p.get('decision'),p.get('reason',''))
+                  now=datetime.datetime.now(datetime.timezone.utc)
                   if p.get('decision') not in ('BUY','SELL'): continue
                   expiry=datetime.datetime.fromisoformat(p['expiresAt'].replace('Z','+00:00'))
                   if expiry<=now: continue
                   # Only accept signals during the first two minutes of their five-minute validity.
                   if (expiry-now).total_seconds()<180: continue
-                  msg='TradeOS AI | محاكاة فقط\n'+p['pair']+' '+p['decision']+'\n'+ '\n'.join(k+': '+format(float(p[k]),'.2f') for k in ('entry','sl','tp1','tp2','tp3'))+'\nKraken spot — ليست أسعار HEDG\nExpiry: '+p['expiresAt']
+                  msg='TradeOS AI | محاكاة فقط\n'+p['pair']+' '+p['decision']+'\n'+ '\n'.join(k+': '+format(float(p[k]),'.2f') for k in ('entry','sl','tp1','tp2','tp3'))+ '\n'+p['source']+' — ليست أسعار HEDG\nExpiry: '+p['expiresAt']
                   stage='Telegram delivery'
                   req=urllib.request.Request('https://api.telegram.org/bot'+os.environ['TELEGRAM_BOT_TOKEN']+'/sendMessage',data=json.dumps({'chat_id':os.environ['TELEGRAM_CHAT_ID'],'text':msg}).encode(),headers={'Content-Type':'application/json'})
                   with urllib.request.urlopen(req,timeout=15) as r:
