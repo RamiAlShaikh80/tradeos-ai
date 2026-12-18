@@ -47,9 +47,17 @@ def replay(raw,variant='strict'):
         equity+=x['R'];peak=max(peak,equity);drawdown=max(drawdown,peak-equity)
     return dict(diagnostics=diagnostics,eligibleBars=eligible,closedTrades=len(trades),wins=wins,winRate=100*wins/len(trades) if trades else None,netR=equity,maxDrawdownR=drawdown,openTrade=active,trades=trades,limitations='Limited feed history; TP1 only; excludes fees, spread and slippage except adverse stop gaps.')
 def fetch(symbol):
+    from pathlib import Path
     raw={}
+    coverage={}
     for k in INTERVALS:
-        with urllib.request.urlopen(f'https://biquote.io/api/{symbol}/ohlc?interval={k}&limit=300',timeout=10) as r: raw[k]=json.load(r)['bars']
-    return {'strict':replay(raw),'hierarchical':replay(raw,'hierarchical')}
+        p=Path('market/history')/f'{symbol}-{k}.json'
+        if not p.exists(): raise ValueError(f'Missing archive: {p}')
+        raw[k]=json.loads(p.read_text())
+        times=sorted(b['openTime'] for b in raw[k])
+        coverage[k]=dict(count=len(times),first=times[0] if times else None,last=times[-1] if times else None)
+    results={'strict':replay(raw),'hierarchical':replay(raw,'hierarchical')}
+    for r in results.values(): r['archiveCoverage']=coverage
+    return results
 if __name__=='__main__':
     print(json.dumps({s:fetch(s) for s in SYMBOLS},allow_nan=False,indent=2))
