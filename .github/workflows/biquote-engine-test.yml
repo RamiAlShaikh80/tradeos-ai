@@ -1,0 +1,50 @@
+name: Biquote engine test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/biquote-engine-test.yml'
+      - 'market/biquote.py'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test indicators and freshness
+        run: |
+          python3 - <<'PY'
+          from market.biquote import *
+          now=datetime.datetime.now(UTC)
+          bars=[]
+          for i in range(120):
+              p=100+i/10
+              bars.append(dict(openTime=(now-datetime.timedelta(minutes=5*(120-i))).isoformat(),open=p,high=p+0.2,low=p-0.2,close=p+0.1,isOpen=False))
+          a=analyze(bars,5,now)
+          assert a['ema20']>a['ema50'] and a['rsi']==100 and a['atr']>0
+          try:
+              analyze(bars,5,now+datetime.timedelta(hours=1))
+          except ValueError as e:
+              assert 'Stale' in str(e)
+          else:
+              raise AssertionError('Stale data accepted')
+          print('Synthetic indicators and stale guard PASS')
+          for symbol in SYMBOLS:
+              for interval,minutes in INTERVALS.items():
+                  url=f'https://biquote.io/api/{symbol}/ohlc?interval={interval}&limit=300'
+                  with urllib.request.urlopen(url,timeout=10) as r:
+                      rows=json.load(r)['bars']
+                  latest=max(datetime.datetime.fromisoformat(b['openTime'].replace('Z','+00:00')) for b in rows if b.get('isOpen') is False)
+                  a=analyze(rows,minutes,latest+datetime.timedelta(minutes=minutes))
+                  assert 0<=a['rsi']<=100 and a['atr']>0
+                  print(symbol,interval,'historical calculation PASS',json.dumps(a))
+              result=evaluate(symbol,now)
+              print('Current paper result:',json.dumps(result,allow_nan=False))
+              assert result['decision'] in ('BUY','SELL','WAIT')
+              if 'frames' not in result:
+                  assert result['decision']=='WAIT'
+          PY
