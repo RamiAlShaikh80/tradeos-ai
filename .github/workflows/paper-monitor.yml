@@ -22,7 +22,7 @@ jobs:
           import os,json,urllib.request,urllib.error,datetime
           stage='market endpoint'
           try:
-              with urllib.request.urlopen('https://tradeos-anp0v3t0t-ramialshaikh80.vercel.app/api/market',timeout=30) as r:
+              with urllib.request.urlopen('https://tradeos-ai-three.vercel.app/api/market',timeout=30) as r:
                   data=json.load(r)
               if data.get('mode')!='paper only' or data.get('liveSignalsEnabled') is not False:
                   raise ValueError('Unexpected market response schema')
