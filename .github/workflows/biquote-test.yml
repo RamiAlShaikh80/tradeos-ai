@@ -1,0 +1,37 @@
+name: Biquote connectivity test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/biquote-test.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Validate public market data
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json, datetime, math
+          failures = []
+          for symbol in ('XAUUSD','XAGUSD','USTEC'):
+              for interval in ('5m','15m','1h','4h'):
+                  try:
+                      url = f'https://biquote.io/api/{symbol}/ohlc?interval={interval}&limit=300'
+                      with urllib.request.urlopen(url, timeout=10) as r:
+                          data = json.load(r)
+                      bars = [b for b in data['bars'] if b.get('isOpen') is False]
+                      assert len(bars) >= 100, 'Insufficient closed bars'
+                      for b in bars:
+                          o,h,l,c = [float(b[k]) for k in ('open','high','low','close')]
+                          assert all(math.isfinite(v) and v>0 for v in (o,h,l,c))
+                          assert l<=min(o,c)<=max(o,c)<=h
+                      print(symbol, interval, 'PASS', len(bars), 'sample:', bars[0])
+                  except Exception as e:
+                      failures.append((symbol,interval,str(e)))
+                      print(symbol,interval,'FAIL',str(e))
+          if failures:
+              raise SystemExit(f'{len(failures)} checks failed')
+          PY
