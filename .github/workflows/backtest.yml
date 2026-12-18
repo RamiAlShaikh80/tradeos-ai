@@ -19,10 +19,12 @@ jobs:
           import json
           d=json.load(open('backtest.json'))
           assert set(d)=={'XAUUSD','XAGUSD','USTEC'}
-          for s,r in d.items():
-              assert r['closedTrades']==len(r['trades'])
-              assert 0<=r['wins']<=r['closedTrades']
-              assert abs(sum(t['R'] for t in r['trades'])-r['netR'])<1e-8
-              print(s, json.dumps({k:v for k,v in r.items() if k!='trades'}))
-              if not r['eligibleBars']: print('WARNING: insufficient overlapping history')
+          for s,variants in d.items():
+              assert set(variants)=={'strict','hierarchical'}
+              for variant,r in variants.items():
+                  assert r['closedTrades']==len(r['trades'])
+                  assert 0<=r['wins']<=r['closedTrades']
+                  assert abs(sum(t['R'] for t in r['trades'])-r['netR'])<1e-8
+                  print(s, variant, json.dumps({k:v for k,v in r.items() if k!='trades'}))
+                  if not r['eligibleBars']: print('WARNING: insufficient overlapping history')
           PY
