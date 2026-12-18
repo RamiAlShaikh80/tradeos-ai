@@ -1,0 +1,44 @@
+"""Historical replay of Biquote breakout rules; no orders."""
+from market.biquote import analyze, INTERVALS, SYMBOLS, UTC
+import datetime as dt, urllib.request, json
+def replay(raw):
+    rows={k:sorted([b for b in raw[k] if b.get('isOpen') is False],key=lambda b:b['openTime']) for k in INTERVALS}
+    def start(b): return dt.datetime.fromisoformat(b['openTime'].replace('Z','+00:00'))
+    trades=[]; active=None; eligible=0
+    for i,b in enumerate(rows['5m']):
+        t=start(b)
+        if active:
+            s,entry,risk=active['side'],active['entry'],active['risk']
+            op,hi,lo=map(float,(b['open'],b['high'],b['low']))
+            stop=entry-s*risk; target=entry+s*risk
+            hitstop=lo<=stop if s==1 else hi>=stop
+            hittarget=hi>=target if s==1 else lo<=target
+            if hitstop or hittarget:
+                exitprice=(min(op,stop) if s==1 else max(op,stop)) if hitstop else target
+                active.update(exit=exitprice,R=s*(exitprice-entry)/risk,closedAt=t.isoformat())
+                trades.append(active);active=None
+        if active or i+1>=len(rows['5m']): continue
+        now=t+dt.timedelta(minutes=5)
+        try:
+            fs={k:analyze([x for x in rows[k] if start(x)+dt.timedelta(minutes=m)<=now],m,now) for k,m in INTERVALS.items()}
+        except ValueError: continue
+        eligible+=1
+        f=fs['5m']
+        up=all(x['ema20']>x['ema50'] and x['macd']>x['signal'] for x in fs.values())
+        down=all(x['ema20']<x['ema50'] and x['macd']<x['signal'] for x in fs.values())
+        s=1 if up and f['close']>f['resistance'] and 50<f['rsi']<75 else -1 if down and f['close']<f['support'] and 25<f['rsi']<50 else 0
+        nxt=rows['5m'][i+1]
+        if s and f['atr']>0 and start(nxt)==now:
+            active=dict(side=s,entry=float(nxt['open']),risk=1.5*f['atr'],openedAt=now.isoformat())
+    wins=sum(x['R']>0 for x in trades)
+    equity=peak=drawdown=0
+    for x in trades:
+        equity+=x['R'];peak=max(peak,equity);drawdown=max(drawdown,peak-equity)
+    return dict(eligibleBars=eligible,closedTrades=len(trades),wins=wins,winRate=100*wins/len(trades) if trades else None,netR=equity,maxDrawdownR=drawdown,openTrade=active,trades=trades,limitations='Limited feed history; TP1 only; excludes fees, spread and slippage except adverse stop gaps.')
+def fetch(symbol):
+    raw={}
+    for k in INTERVALS:
+        with urllib.request.urlopen(f'https://biquote.io/api/{symbol}/ohlc?interval={k}&limit=300',timeout=10) as r: raw[k]=json.load(r)['bars']
+    return replay(raw)
+if __name__=='__main__':
+    print(json.dumps({s:fetch(s) for s in SYMBOLS},allow_nan=False,indent=2))
