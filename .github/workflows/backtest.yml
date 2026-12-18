@@ -1,16 +1,19 @@
 name: Paper backtest validation
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '47 3 * * *'
 permissions:
-  contents: read
+  contents: write
 jobs:
   replay:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          persist-credentials: false
+          persist-credentials: true
       - name: Validate and replay
         run: |
           python -m py_compile market/biquote.py market/backtest.py
@@ -28,3 +31,18 @@ jobs:
                   print(s, variant, json.dumps({k:v for k,v in r.items() if k!='trades'}))
                   if not r['eligibleBars']: print('WARNING: insufficient overlapping history')
           PY
+      - name: Publish validated public paper report
+        run: |
+          mkdir -p market/reports
+          python - <<'PY'
+          import json,datetime
+          from pathlib import Path
+          d=json.load(open('backtest.json'))
+          Path('market/reports/latest.json').write_text(json.dumps({'generatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'mode':'paper only','results':d},indent=2)+'\n')
+          PY
+          git config user.name tradeos-report
+          git config user.email tradeos-report@users.noreply.github.com
+          git add market/reports/latest.json
+          git commit -m 'Publish validated paper backtest report'
+          git pull --rebase origin main
+          git push origin HEAD:main
