@@ -4,7 +4,7 @@ import datetime as dt, urllib.request, json
 def replay(raw):
     rows={k:sorted([b for b in raw[k] if b.get('isOpen') is False],key=lambda b:b['openTime']) for k in INTERVALS}
     def start(b): return dt.datetime.fromisoformat(b['openTime'].replace('Z','+00:00'))
-    trades=[]; active=None; eligible=0
+    trades=[]; active=None; eligible=0; diagnostics=dict(alignedUp=0,alignedDown=0,breakoutUp=0,breakoutDown=0,rsiBuy=0,rsiSell=0,signals=0,contiguousSignals=0)
     for i,b in enumerate(rows['5m']):
         t=start(b)
         if active:
@@ -27,14 +27,22 @@ def replay(raw):
         up=all(x['ema20']>x['ema50'] and x['macd']>x['signal'] for x in fs.values())
         down=all(x['ema20']<x['ema50'] and x['macd']<x['signal'] for x in fs.values())
         s=1 if up and f['close']>f['resistance'] and 50<f['rsi']<75 else -1 if down and f['close']<f['support'] and 25<f['rsi']<50 else 0
+        diagnostics['alignedUp']+=int(up)
+        diagnostics['alignedDown']+=int(down)
+        diagnostics['breakoutUp']+=int(f['close']>f['resistance'])
+        diagnostics['breakoutDown']+=int(f['close']<f['support'])
+        diagnostics['rsiBuy']+=int(50<f['rsi']<75)
+        diagnostics['rsiSell']+=int(25<f['rsi']<50)
+        diagnostics['signals']+=int(bool(s))
         nxt=rows['5m'][i+1]
         if s and f['atr']>0 and start(nxt)==now:
+            diagnostics['contiguousSignals']+=1
             active=dict(side=s,entry=float(nxt['open']),risk=1.5*f['atr'],openedAt=now.isoformat())
     wins=sum(x['R']>0 for x in trades)
     equity=peak=drawdown=0
     for x in trades:
         equity+=x['R'];peak=max(peak,equity);drawdown=max(drawdown,peak-equity)
-    return dict(eligibleBars=eligible,closedTrades=len(trades),wins=wins,winRate=100*wins/len(trades) if trades else None,netR=equity,maxDrawdownR=drawdown,openTrade=active,trades=trades,limitations='Limited feed history; TP1 only; excludes fees, spread and slippage except adverse stop gaps.')
+    return dict(diagnostics=diagnostics,eligibleBars=eligible,closedTrades=len(trades),wins=wins,winRate=100*wins/len(trades) if trades else None,netR=equity,maxDrawdownR=drawdown,openTrade=active,trades=trades,limitations='Limited feed history; TP1 only; excludes fees, spread and slippage except adverse stop gaps.')
 def fetch(symbol):
     raw={}
     for k in INTERVALS:
