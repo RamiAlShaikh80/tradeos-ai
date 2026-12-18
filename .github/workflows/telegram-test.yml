@@ -1,0 +1,28 @@
+name: Telegram connectivity test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send private test notification
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, json
+          try:
+              token = os.environ['TELEGRAM_BOT_TOKEN']
+              chat = os.environ['TELEGRAM_CHAT_ID']
+              if not token or not chat: raise ValueError()
+              req = urllib.request.Request('https://api.telegram.org/bot'+token+'/sendMessage', data=json.dumps({'chat_id':chat,'text':'TradeOS AI: GitHub Actions connectivity test. Not a trading signal.'}).encode(), headers={'Content-Type':'application/json'})
+              with urllib.request.urlopen(req, timeout=15) as response:
+                  if not json.load(response).get('ok'): raise ValueError()
+              print('Telegram test successful')
+          except Exception:
+              raise SystemExit('Telegram test failed; check repository secrets') from None
+          PY
