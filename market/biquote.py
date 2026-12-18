@@ -17,14 +17,14 @@ def wilder(values,n=14):
         v=(v*(n-1)+x)/n
     return v
 
-def analyze(bars,minutes,now):
+def analyze(bars,minutes,now,allow_stale=False):
     rows=sorted((b for b in bars if b.get('isOpen') is False),key=lambda b:b['openTime'])
     if len(rows)<100: raise ValueError('Insufficient history')
     ts=[datetime.datetime.fromisoformat(b['openTime'].replace('Z','+00:00')) for b in rows]
     if len(set(ts))!=len(ts): raise ValueError('Duplicate candles')
     end=ts[-1]+datetime.timedelta(minutes=minutes)
     age=(now-end).total_seconds()
-    if not 0<=age<=minutes*60+90: raise ValueError('Stale or future candle')
+    if age<0 or (not allow_stale and age>minutes*60+90): raise ValueError('Stale or future candle')
     o,h,l,c=([float(b[k]) for b in rows] for k in ('open','high','low','close'))
     if not all(math.isfinite(x) and x>0 for a in (o,h,l,c) for x in a): raise ValueError('Invalid prices')
     if not all(lo<=min(op,cl)<=max(op,cl)<=hi for op,hi,lo,cl in zip(o,h,l,c)): raise ValueError('Invalid OHLC')
@@ -33,18 +33,21 @@ def analyze(bars,minutes,now):
     rsi=100-100/(1+g/z) if z else (100 if g else 50)
     atr=wilder([max(h[i]-l[i],abs(h[i]-c[i-1]),abs(l[i]-c[i-1])) for i in range(1,len(c))])
     m=[a-b for a,b in zip(ema(c,12),ema(c,26))]
-    return dict(close=c[-1],ema20=ema(c,20)[-1],ema50=ema(c,50)[-1],rsi=rsi,atr=atr,macd=m[-1],signal=ema(m,9)[-1],support=min(l[-21:-1]),resistance=max(h[-21:-1]),closedAt=end.isoformat())
+    return dict(fresh=0<=age<=minutes*60+90,close=c[-1],ema20=ema(c,20)[-1],ema50=ema(c,50)[-1],rsi=rsi,atr=atr,macd=m[-1],signal=ema(m,9)[-1],support=min(l[-21:-1]),resistance=max(h[-21:-1]),closedAt=end.isoformat())
 
-def read(symbol,interval,now):
+def read(symbol,interval,now,allow_stale=False):
     url=f'https://biquote.io/api/{symbol}/ohlc?interval={interval}&limit=300'
     with urllib.request.urlopen(url,timeout=10) as r:
-        return analyze(json.load(r)['bars'],INTERVALS[interval],now)
+        return analyze(json.load(r)['bars'],INTERVALS[interval],now,allow_stale)
 
 def evaluate(symbol,now):
     result=dict(pair=symbol,decision='WAIT',source='Biquote',mode='paper only')
     try:
-        frames={i:read(symbol,i,now) for i in INTERVALS}
+        frames={i:read(symbol,i,now,allow_stale=True) for i in INTERVALS}
         result['frames']=frames
+        if not all(x['fresh'] for x in frames.values()):
+            result['reason']='Stale data — last known prices only'
+            return result
         f=frames['5m']
         # Experimental breakout rules, not backtested.
         up=all(x['ema20']>x['ema50'] and x['macd']>x['signal'] for x in frames.values())
