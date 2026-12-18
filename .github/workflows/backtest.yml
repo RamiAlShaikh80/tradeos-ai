@@ -1,0 +1,28 @@
+name: Paper backtest validation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate and replay
+        run: |
+          python -m py_compile market/biquote.py market/backtest.py
+          python -m market.backtest > backtest.json
+          python - <<'PY'
+          import json
+          d=json.load(open('backtest.json'))
+          assert set(d)=={'XAUUSD','XAGUSD','USTEC'}
+          for s,r in d.items():
+              assert r['closedTrades']==len(r['trades'])
+              assert 0<=r['wins']<=r['closedTrades']
+              assert abs(sum(t['R'] for t in r['trades'])-r['netR'])<1e-8
+              print(s, json.dumps({k:v for k,v in r.items() if k!='trades'}))
+              if not r['eligibleBars']: print('WARNING: insufficient overlapping history')
+          PY
