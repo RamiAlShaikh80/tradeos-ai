@@ -1,7 +1,7 @@
 """Historical replay of Biquote breakout rules; no orders."""
 from market.biquote import analyze, INTERVALS, SYMBOLS, UTC
 import datetime as dt, urllib.request, json
-def replay(raw):
+def replay(raw,variant='strict'):
     rows={k:sorted([b for b in raw[k] if b.get('isOpen') is False],key=lambda b:b['openTime']) for k in INTERVALS}
     def start(b): return dt.datetime.fromisoformat(b['openTime'].replace('Z','+00:00'))
     trades=[]; active=None; eligible=0; diagnostics=dict(alignedUp=0,alignedDown=0,breakoutUp=0,breakoutDown=0,rsiBuy=0,rsiSell=0,signals=0,contiguousSignals=0)
@@ -26,6 +26,9 @@ def replay(raw):
         f=fs['5m']
         up=all(x['ema20']>x['ema50'] and x['macd']>x['signal'] for x in fs.values())
         down=all(x['ema20']<x['ema50'] and x['macd']<x['signal'] for x in fs.values())
+        if variant=='hierarchical':
+            up=all(fs[k]['ema20']>fs[k]['ema50'] for k in ('1h','4h')) and all(fs[k]['macd']>fs[k]['signal'] for k in ('5m','15m'))
+            down=all(fs[k]['ema20']<fs[k]['ema50'] for k in ('1h','4h')) and all(fs[k]['macd']<fs[k]['signal'] for k in ('5m','15m'))
         s=1 if up and f['close']>f['resistance'] and 50<f['rsi']<75 else -1 if down and f['close']<f['support'] and 25<f['rsi']<50 else 0
         diagnostics['alignedUp']+=int(up)
         diagnostics['alignedDown']+=int(down)
@@ -47,6 +50,6 @@ def fetch(symbol):
     raw={}
     for k in INTERVALS:
         with urllib.request.urlopen(f'https://biquote.io/api/{symbol}/ohlc?interval={k}&limit=300',timeout=10) as r: raw[k]=json.load(r)['bars']
-    return replay(raw)
+    return {'strict':replay(raw),'hierarchical':replay(raw,'hierarchical')}
 if __name__=='__main__':
     print(json.dumps({s:fetch(s) for s in SYMBOLS},allow_nan=False,indent=2))
