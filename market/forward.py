@@ -1,4 +1,4 @@
-"""Experimental forward ledger for Biquote strict signals only."""
+"""Experimental forward ledger for Biquote strict and Kraken paper signals."""
 import json, datetime as dt, urllib.request, math
 from pathlib import Path
 from market.biquote import evaluate,SYMBOLS,UTC
@@ -28,15 +28,30 @@ def advance(t,bars,now):
             if t['highestTP']==3:t['status']='TARGET3';t['exit']=t['tp3']
         if t['status'] in ('STOPPED','TARGET3'):
             t['closedAt']=end.isoformat();t['R']=side*(t['exit']-t['entry'])/t['risk'];return
+def crypto_signals():
+    with urllib.request.urlopen('https://tradeos-ai-three.vercel.app/api/market',timeout=20) as r: data=json.load(r)
+    if data.get('mode')!='paper only' or data.get('liveSignalsEnabled') is not False: raise ValueError('Unexpected mode')
+    return {p['pair']:p for p in data['results'] if p['pair'] in ('XBTUSD','ETHUSD')}
+def crypto_bars(s):
+    with urllib.request.urlopen('https://api.kraken.com/0/public/OHLC?pair='+s+'&interval=5',timeout=10) as r: data=json.load(r)
+    if data['error']: raise ValueError('Kraken error')
+    rows=next(v for k,v in data['result'].items() if k!='last')
+    return [dict(openTime=dt.datetime.fromtimestamp(int(b[0]),UTC).isoformat(),open=b[1],high=b[2],low=b[3],close=b[4],isOpen=False) for b in rows[:-1]]
 def main():
     now=dt.datetime.now(UTC)
     d=json.loads(P.read_text()) if P.exists() else {'mode':'paper only','trades':[]}
-    for s in SYMBOLS:
+    try: crypto=crypto_signals()
+    except Exception as e:
+        print('Kraken signals unavailable',type(e).__name__);crypto={}
+    for s in list(SYMBOLS)+['XBTUSD','ETHUSD']:
         try:
-            with urllib.request.urlopen(f'https://biquote.io/api/{s}/ohlc?interval=5m&limit=300',timeout=10) as r:bars=json.load(r)['bars']
+            if s in ('XBTUSD','ETHUSD'): bars=crypto_bars(s)
+            else:
+                with urllib.request.urlopen(f'https://biquote.io/api/{s}/ohlc?interval=5m&limit=300',timeout=10) as r:bars=json.load(r)['bars']
             for t in d['trades']:
                 if t['pair']==s and t['status'] in ('PENDING','OPEN'):advance(t,bars,now)
-            p=evaluate(s,now)
+            p=crypto.get(s,{'decision':'WAIT'}) if s in ('XBTUSD','ETHUSD') else evaluate(s,now)
+            now=dt.datetime.now(UTC)
             if p['decision'] not in ('BUY','SELL') or stamp(p['expiresAt'])<=now:continue
             if any(t['pair']==s and t['status'] in ('PENDING','OPEN') for t in d['trades']):continue
             key=s+'|'+p['expiresAt']
@@ -44,7 +59,7 @@ def main():
             risk=abs(p['entry']-p['sl'])
             if not math.isfinite(risk) or risk<=0:continue
             start=now.replace(second=0,microsecond=0)+dt.timedelta(minutes=5-now.minute%5)
-            d['trades'].append(dict(id=key,pair=s,side=1 if p['decision']=='BUY' else -1,status='PENDING',risk=risk,observedAt=now.isoformat(),eligibleFrom=start.isoformat(),lastChecked=start.isoformat(),highestTP=0))
+            d['trades'].append(dict(id=key,pair=s,side=1 if p['decision']=='BUY' else -1,status='PENDING',risk=risk,observedAt=now.isoformat(),eligibleFrom=start.isoformat(),lastChecked=start.isoformat(),highestTP=0,source='Kraken spot' if s in ('XBTUSD','ETHUSD') else 'Biquote'))
         except Exception as e:print(s,type(e).__name__,str(e))
     d['generatedAt']=now.isoformat()
     P.parent.mkdir(exist_ok=True);P.write_text(json.dumps(d,allow_nan=False,indent=2)+'\n')
