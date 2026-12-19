@@ -1,0 +1,39 @@
+name: Alert policy validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/paper-monitor.yml'
+      - '.github/workflows/alert-policy-test.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Exercise monitor filter with synthetic signals
+        run: |
+          python3 - <<'PY'
+          import pathlib, datetime, hashlib, textwrap
+          src=pathlib.Path('.github/workflows/paper-monitor.yml').read_text()
+          start=src.index("                  if p.get('decision')")
+          end=src.index("                  msg=",start)
+          policy=textwrap.dedent(src[start:end])
+          code=compile('for p in results:\n'+textwrap.indent(policy,'    ')+'    accepted.append(key)\n    sent[key]=expiry.isoformat()\n','monitor-policy','exec')
+          now=datetime.datetime(2026,12,19,tzinfo=datetime.timezone.utc)
+          def signal(side,seconds):
+              return dict(pair='TEST',decision=side,expiresAt=(now+datetime.timedelta(seconds=seconds)).isoformat())
+          buy=signal('BUY',240)
+          sell=signal('SELL',240)
+          results=[signal('WAIT',240),signal('BUY',-1),signal('SELL',179),buy,buy,sell,sell]
+          accepted=[]; sent={}
+          exec(code,globals())
+          assert len(accepted)==2 and len(sent)==2
+          accepted=[]
+          exec(code,globals())
+          assert not accepted
+          print('PASS: WAIT, expired, late, BUY, SELL, duplicate and replay filters')
+          print('Offline test only: no Telegram messages or orders')
+          PY
