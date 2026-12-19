@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: python -m py_compile market/forward.py
+      - run: python -m unittest -v market.test_forward
       - run: python -m market.forward
       - name: Save paper ledger
         run: |
