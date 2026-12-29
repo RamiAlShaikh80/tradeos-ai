@@ -1,24 +1,24 @@
 {
-  "generatedAt": "2026-12-28T12:31:54.858431+00:00",
+  "generatedAt": "2026-12-29T11:43:41.345784+00:00",
   "mode": "paper only",
   "results": {
     "XAUUSD": {
       "strict": {
         "diagnostics": {
           "alignedUp": 0,
-          "alignedDown": 65,
-          "breakoutUp": 60,
-          "breakoutDown": 85,
-          "rsiBuy": 532,
-          "rsiSell": 696,
-          "signals": 8,
-          "contiguousSignals": 8
+          "alignedDown": 79,
+          "breakoutUp": 64,
+          "breakoutDown": 93,
+          "rsiBuy": 673,
+          "rsiSell": 817,
+          "signals": 10,
+          "contiguousSignals": 10
         },
-        "eligibleBars": 1257,
-        "closedTrades": 8,
-        "wins": 2,
-        "winRate": 25.0,
-        "netR": -4.000000000000025,
+        "eligibleBars": 1519,
+        "closedTrades": 10,
+        "wins": 4,
+        "winRate": 40.0,
+        "netR": -2.0000000000000018,
         "maxDrawdownR": 4.000000000000025,
         "openTrade": null,
         "trades": [
@@ -93,48 +93,66 @@
             "exit": 3583.851437841074,
             "R": -1.0000000000000089,
             "closedAt": "2026-12-23T15:40:00+00:00"
+          },
+          {
+            "side": -1,
+            "entry": 3594.713,
+            "risk": 4.469042196817428,
+            "openedAt": "2026-12-28T12:15:00+00:00",
+            "exit": 3590.2439578031826,
+            "R": 1.0000000000000282,
+            "closedAt": "2026-12-28T12:40:00+00:00"
+          },
+          {
+            "side": -1,
+            "entry": 3589.863,
+            "risk": 6.10518172739879,
+            "openedAt": "2026-12-28T13:10:00+00:00",
+            "exit": 3583.757818272601,
+            "R": 0.9999999999999948,
+            "closedAt": "2026-12-28T13:30:00+00:00"
           }
         ],
         "limitations": "Limited feed history; TP1 only; excludes fees, spread and slippage except adverse stop gaps.",
         "archiveCoverage": {
           "5m": {
-            "count": 1447,
+            "count": 1729,
             "first": "2026-12-17T20:55:00Z",
-            "last": "2026-12-28T06:40:00Z"
+            "last": "2026-12-29T07:10:00Z"
           },
           "15m": {
-            "count": 579,
+            "count": 673,
             "first": "2026-12-16T19:45:00Z",
-            "last": "2026-12-28T06:30:00Z"
+            "last": "2026-12-29T07:00:00Z"
           },
           "1h": {
-            "count": 265,
+            "count": 289,
             "first": "2026-12-09T14:00:00Z",
-            "last": "2026-12-28T05:00:00Z"
+            "last": "2026-12-29T06:00:00Z"
           },
           "4h": {
-            "count": 207,
+            "count": 213,
             "first": "2026-11-09T08:00:00Z",
-            "last": "2026-12-28T00:00:00Z"
+            "last": "2026-12-29T00:00:00Z"
           }
         }
       },
       "hierarchical": {
         "diagnostics": {
           "alignedUp": 0,
-          "alignedDown": 175,
-          "breakoutUp": 58,
-          "breakoutDown": 71,
-          "rsiBuy": 520,
-          "rsiSell": 601,
-          "signals": 27,
-          "contiguousSignals": 27
+          "alignedDown": 208,
+          "breakoutUp": 62,
+          "breakoutDown": 79,
+          "rsiBuy": 661,
+          "rsiSell": 722,
+          "signals": 29,
+          "contiguousSignals": 29
         },
-        "eligibleBars": 1148,
-        "closedTrades": 27,
-        "wins": 13,
-        "winRate": 48.148148148148145,
-        "netR": -0.9999999999999156,
+        "eligibleBars": 1410,
+        "closedTrades": 29,
+        "wins": 15,
+        "winRate": 51.724137931034484,
+        "netR": 1.0000000000001075,
         "maxDrawdownR": 6.000000000000015,
         "openTrade": null,
         "trades": [
@@ -380,29 +398,47 @@
             "exit": 3608.6996410779425,
             "R": 1.0000000000000022,
             "closedAt": "2026-12-24T01:00:00+00:00"
+          },
+          {
+            "side": -1,
+            "entry": 3594.713,
+            "risk": 4.469042196817428,
+            "openedAt": "2026-12-28T12:15:00+00:00",
+            "exit": 3590.2439578031826,
+            "R": 1.0000000000000282,
+            "closedAt": "2026-12-28T12:40:00+00:00"
+          },
+          {
+            "side": -1,
+            "entry": 3589.863,
+            "risk": 6.10518172739879,
+            "openedAt": "2026-12-28T13:10:00+00:00",
+            "exit": 3583.757818272601,
+            "R": 0.9999999999999948,
+            "closedAt": "2026-12-28T13:30:00+00:00"
           }
         ],
         "limitations": "Limited feed history; TP1 only; excludes fees, spread and slippage except adverse stop gaps.",
         "archiveCoverage": {
           "5m": {
-            "count": 1447,
+            "count": 1729,
             "first": "2026-12-17T20:55:00Z",
-            "last": "2026-12-28T06:40:00Z"
+            "last": "2026-12-29T07:10:00Z"
           },
           "15m": {
-            "count": 579,
+            "count": 673,
             "first": "2026-12-16T19:45:00Z",
-            "last": "2026-12-28T06:30:00Z"
+            "last": "2026-12-29T07:00:00Z"
           },
           "1h": {
-            "count": 265,
+            "count": 289,
             "first": "2026-12-09T14:00:00Z",
-            "last": "2026-12-28T05:00:00Z"
+            "last": "2026-12-29T06:00:00Z"
           },
           "4h": {
-            "count": 207,
+            "count": 213,
             "first": "2026-11-09T08:00:00Z",
-            "last": "2026-12-28T00:00:00Z"
+            "last": "2026-12-29T00:00:00Z"
           }
         }
       }
@@ -412,14 +448,14 @@
         "diagnostics": {
           "alignedUp": 0,
           "alignedDown": 50,
-          "breakoutUp": 61,
-          "breakoutDown": 74,
-          "rsiBuy": 569,
-          "rsiSell": 666,
+          "breakoutUp": 71,
+          "breakoutDown": 81,
+          "rsiBuy": 730,
+          "rsiSell": 776,
           "signals": 5,
           "contiguousSignals": 5
         },
-        "eligibleBars": 1252,
+        "eligibleBars": 1523,
         "closedTrades": 5,
         "wins": 2,
         "winRate": 40.0,
@@ -476,43 +512,43 @@
         "limitations": "Limited feed history; TP1 only; excludes fees, spread and slippage except adverse stop gaps.",
         "archiveCoverage": {
           "5m": {
-            "count": 1445,
+            "count": 1726,
             "first": "2026-12-17T20:55:00Z",
-            "last": "2026-12-28T06:40:00Z"
+            "last": "2026-12-29T07:10:00Z"
           },
           "15m": {
-            "count": 579,
+            "count": 673,
             "first": "2026-12-16T19:45:00Z",
-            "last": "2026-12-28T06:30:00Z"
+            "last": "2026-12-29T07:00:00Z"
           },
           "1h": {
-            "count": 265,
+            "count": 289,
             "first": "2026-12-09T14:00:00Z",
-            "last": "2026-12-28T05:00:00Z"
+            "last": "2026-12-29T06:00:00Z"
           },
           "4h": {
-            "count": 207,
+            "count": 213,
             "first": "2026-11-09T08:00:00Z",
-            "last": "2026-12-28T00:00:00Z"
+            "last": "2026-12-29T00:00:00Z"
           }
         }
       },
       "hierarchical": {
         "diagnostics": {
           "alignedUp": 0,
-          "alignedDown": 128,
-          "breakoutUp": 61,
-          "breakoutDown": 64,
-          "rsiBuy": 569,
-          "rsiSell": 609,
-          "signals": 18,
-          "contiguousSignals": 18
+          "alignedDown": 144,
+          "breakoutUp": 71,
+          "breakoutDown": 70,
+          "rsiBuy": 728,
+          "rsiSell": 709,
+          "signals": 19,
+          "contiguousSignals": 19
         },
-        "eligibleBars": 1194,
-        "closedTrades": 18,
+        "eligibleBars": 1453,
+        "closedTrades": 19,
         "wins": 10,
-        "winRate": 55.55555555555556,
-        "netR": 1.9999999999999465,
+        "winRate": 52.63157894736842,
+        "netR": 0.9999999999999541,
         "maxDrawdownR": 3.0000000000000058,
         "openTrade": null,
         "trades": [
@@ -677,29 +713,38 @@
             "exit": 41.781626628487416,
             "R": 0.9999999999999893,
             "closedAt": "2026-12-24T01:00:00+00:00"
+          },
+          {
+            "side": -1,
+            "entry": 41.657,
+            "risk": 0.10434201023019876,
+            "openedAt": "2026-12-28T18:00:00+00:00",
+            "exit": 41.761342010230194,
+            "R": -0.9999999999999923,
+            "closedAt": "2026-12-28T19:00:00+00:00"
           }
         ],
         "limitations": "Limited feed history; TP1 only; excludes fees, spread and slippage except adverse stop gaps.",
         "archiveCoverage": {
           "5m": {
-            "count": 1445,
+            "count": 1726,
             "first": "2026-12-17T20:55:00Z",
-            "last": "2026-12-28T06:40:00Z"
+            "last": "2026-12-29T07:10:00Z"
           },
           "15m": {
-            "count": 579,
+            "count": 673,
             "first": "2026-12-16T19:45:00Z",
-            "last": "2026-12-28T06:30:00Z"
+            "last": "2026-12-29T07:00:00Z"
           },
           "1h": {
-            "count": 265,
+            "count": 289,
             "first": "2026-12-09T14:00:00Z",
-            "last": "2026-12-28T05:00:00Z"
+            "last": "2026-12-29T06:00:00Z"
           },
           "4h": {
-            "count": 207,
+            "count": 213,
             "first": "2026-11-09T08:00:00Z",
-            "last": "2026-12-28T00:00:00Z"
+            "last": "2026-12-29T00:00:00Z"
           }
         }
       }
@@ -709,14 +754,14 @@
         "diagnostics": {
           "alignedUp": 17,
           "alignedDown": 0,
-          "breakoutUp": 78,
-          "breakoutDown": 65,
-          "rsiBuy": 678,
-          "rsiSell": 536,
+          "breakoutUp": 96,
+          "breakoutDown": 74,
+          "rsiBuy": 849,
+          "rsiSell": 634,
           "signals": 2,
           "contiguousSignals": 2
         },
-        "eligibleBars": 1266,
+        "eligibleBars": 1537,
         "closedTrades": 2,
         "wins": 1,
         "winRate": 50.0,
@@ -746,44 +791,44 @@
         "limitations": "Limited feed history; TP1 only; excludes fees, spread and slippage except adverse stop gaps.",
         "archiveCoverage": {
           "5m": {
-            "count": 1441,
+            "count": 1723,
             "first": "2026-12-17T20:50:00Z",
-            "last": "2026-12-28T06:40:00Z"
+            "last": "2026-12-29T07:10:00Z"
           },
           "15m": {
-            "count": 577,
+            "count": 671,
             "first": "2026-12-16T19:45:00Z",
-            "last": "2026-12-28T06:30:00Z"
+            "last": "2026-12-29T07:00:00Z"
           },
           "1h": {
-            "count": 265,
+            "count": 289,
             "first": "2026-12-09T14:00:00Z",
-            "last": "2026-12-28T05:00:00Z"
+            "last": "2026-12-29T06:00:00Z"
           },
           "4h": {
-            "count": 207,
+            "count": 213,
             "first": "2026-11-09T08:00:00Z",
-            "last": "2026-12-28T00:00:00Z"
+            "last": "2026-12-29T00:00:00Z"
           }
         }
       },
       "hierarchical": {
         "diagnostics": {
-          "alignedUp": 165,
+          "alignedUp": 233,
           "alignedDown": 0,
-          "breakoutUp": 66,
-          "breakoutDown": 65,
-          "rsiBuy": 599,
-          "rsiSell": 535,
-          "signals": 19,
-          "contiguousSignals": 19
+          "breakoutUp": 78,
+          "breakoutDown": 74,
+          "rsiBuy": 731,
+          "rsiSell": 632,
+          "signals": 28,
+          "contiguousSignals": 28
         },
-        "eligibleBars": 1185,
-        "closedTrades": 19,
-        "wins": 12,
-        "winRate": 63.1578947368421,
-        "netR": 5.000000000000233,
-        "maxDrawdownR": 1.000000000000012,
+        "eligibleBars": 1416,
+        "closedTrades": 28,
+        "wins": 15,
+        "winRate": 53.57142857142857,
+        "netR": 2.000000000000242,
+        "maxDrawdownR": 3.0000000000000377,
         "openTrade": null,
         "trades": [
           {
@@ -956,29 +1001,110 @@
             "exit": 28107.26955866498,
             "R": 1.0000000000000036,
             "closedAt": "2026-12-24T14:50:00+00:00"
+          },
+          {
+            "side": 1,
+            "entry": 27793.855,
+            "risk": 32.6344453408029,
+            "openedAt": "2026-12-28T11:05:00+00:00",
+            "exit": 27761.220554659198,
+            "R": -0.9999999999999695,
+            "closedAt": "2026-12-28T11:15:00+00:00"
+          },
+          {
+            "side": 1,
+            "entry": 27788.355,
+            "risk": 30.873661944216508,
+            "openedAt": "2026-12-28T13:15:00+00:00",
+            "exit": 27819.228661944217,
+            "R": 1.0000000000000167,
+            "closedAt": "2026-12-28T13:30:00+00:00"
+          },
+          {
+            "side": 1,
+            "entry": 27821.595,
+            "risk": 32.01101855447694,
+            "openedAt": "2026-12-28T13:35:00+00:00",
+            "exit": 27789.583981445525,
+            "R": -0.9999999999999807,
+            "closedAt": "2026-12-28T13:45:00+00:00"
+          },
+          {
+            "side": 1,
+            "entry": 27852.855,
+            "risk": 37.962098916576366,
+            "openedAt": "2026-12-28T14:05:00+00:00",
+            "exit": 27814.89290108342,
+            "R": -1.0000000000000382,
+            "closedAt": "2026-12-28T14:30:00+00:00"
+          },
+          {
+            "side": 1,
+            "entry": 27882.595,
+            "risk": 65.3482976922563,
+            "openedAt": "2026-12-28T15:15:00+00:00",
+            "exit": 27817.246702307744,
+            "R": -1.000000000000009,
+            "closedAt": "2026-12-28T15:20:00+00:00"
+          },
+          {
+            "side": 1,
+            "entry": 27868.345,
+            "risk": 32.74214759483269,
+            "openedAt": "2026-12-28T18:30:00+00:00",
+            "exit": 27901.087147594833,
+            "R": 0.9999999999999852,
+            "closedAt": "2026-12-28T18:35:00+00:00"
+          },
+          {
+            "side": 1,
+            "entry": 27899.095,
+            "risk": 34.06575481391201,
+            "openedAt": "2026-12-28T18:40:00+00:00",
+            "exit": 27933.160754813915,
+            "R": 1.00000000000004,
+            "closedAt": "2026-12-28T19:20:00+00:00"
+          },
+          {
+            "side": 1,
+            "entry": 27934.355,
+            "risk": 32.8022371849348,
+            "openedAt": "2026-12-28T19:25:00+00:00",
+            "exit": 27901.552762815063,
+            "R": -1.0000000000000526,
+            "closedAt": "2026-12-28T19:55:00+00:00"
+          },
+          {
+            "side": 1,
+            "entry": 27997.845,
+            "risk": 33.87675611296494,
+            "openedAt": "2026-12-29T03:15:00+00:00",
+            "exit": 27963.968243887037,
+            "R": -0.9999999999999828,
+            "closedAt": "2026-12-29T04:15:00+00:00"
           }
         ],
         "limitations": "Limited feed history; TP1 only; excludes fees, spread and slippage except adverse stop gaps.",
         "archiveCoverage": {
           "5m": {
-            "count": 1441,
+            "count": 1723,
             "first": "2026-12-17T20:50:00Z",
-            "last": "2026-12-28T06:40:00Z"
+            "last": "2026-12-29T07:10:00Z"
           },
           "15m": {
-            "count": 577,
+            "count": 671,
             "first": "2026-12-16T19:45:00Z",
-            "last": "2026-12-28T06:30:00Z"
+            "last": "2026-12-29T07:00:00Z"
           },
           "1h": {
-            "count": 265,
+            "count": 289,
             "first": "2026-12-09T14:00:00Z",
-            "last": "2026-12-28T05:00:00Z"
+            "last": "2026-12-29T06:00:00Z"
           },
           "4h": {
-            "count": 207,
+            "count": 213,
             "first": "2026-11-09T08:00:00Z",
-            "last": "2026-12-28T00:00:00Z"
+            "last": "2026-12-29T00:00:00Z"
           }
         }
       }
